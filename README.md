@@ -1,93 +1,51 @@
 # Accounting — PT. ABDI PUTRA PRATAMA
 
-Aplikasi pencatatan akuntansi dengan antarmuka soft pink, dibuat menggunakan React + Vite.
+Aplikasi akuntansi berbasis React + Vite dengan tampilan soft pink. Kode disimpan di GitHub dan data/login menggunakan Supabase.
 
-## Fitur versi awal
-- Dashboard ringkasan pemasukan, pengeluaran, saldo bersih, dan aset.
-- Input transaksi pemasukan/pengeluaran.
-- Kategori akuntansi dan subkategori.
-- Metode pembayaran Cash, Transfer, dan Giro.
-- Status Lunas, Belum Lunas, dan Sebagian.
-- Pembelian cash, daftar aset, ringkasan hutang/piutang.
-- Laporan bulanan dan ekspor CSV yang dapat dibuka di Excel.
-- Pengaturan nama dan logo perusahaan.
-- Mode penyimpanan lokal serta dukungan koneksi Supabase melalui environment variables.
+## Layanan yang digunakan
+- GitHub: menyimpan kode sumber dan menjalankan proses build/publikasi melalui GitHub Actions + GitHub Pages.
+- Supabase: database transaksi, autentikasi email/password, dan hak akses Admin/Accounting/Manager.
 
-## Konfigurasi Supabase proyek PT Abdi Putra Pratama
+Tidak menggunakan Netlify atau Vercel.
 
-Project URL yang digunakan aplikasi:
+## Menyiapkan GitHub Pages
+1. Pastikan repository berada pada branch `main`.
+2. Di GitHub buka **Settings → Secrets and variables → Actions → New repository secret**.
+3. Tambahkan dua secret berikut:
+   - `VITE_SUPABASE_URL` = `https://xuwyrtpybwipnisjhmed.supabase.co`
+   - `VITE_SUPABASE_ANON_KEY` = Publishable key proyek Supabase (diawali `sb_publishable_`).
+4. Buka **Settings → Pages** dan pilih **GitHub Actions** pada bagian Build and deployment.
+5. Buka tab **Actions**, pilih workflow **Build and publish Accounting to GitHub Pages**, lalu jalankan **Run workflow**. Workflow juga berjalan otomatis setiap ada commit ke branch `main`.
+6. Jika proses berhasil, alamat website akan tampil pada **Settings → Pages**. Format alamat untuk repository ini adalah `https://haninr31.github.io/ACCOUNTING/`.
 
+**Catatan akses repository:** GitHub Pages pada repository private memerlukan paket GitHub yang mendukung Pages untuk repository private. Pada GitHub Free, Pages tersedia untuk repository public. Repository ini jangan diubah menjadi public tanpa persetujuan pemilik karena siapa pun dapat melihat kode sumbernya. Jika akun GitHub belum mendukung Pages untuk repository private, pemilik perlu memilih apakah akan mengubah visibilitas repository menjadi public atau menggunakan paket GitHub yang mendukung private Pages.
+
+## Konfigurasi Supabase
+Project URL:
 `https://xuwyrtpybwipnisjhmed.supabase.co`
 
-**Penting:** gunakan URL dasar di atas, jangan tambahkan `/rest/v1/`.
+Jalankan file `supabase/schema.sql` di Supabase → SQL Editor untuk membuat tabel transaksi, profil, trigger akun baru, dan kebijakan Row Level Security (RLS).
 
-Nama variabel yang harus diisi:
-- `VITE_SUPABASE_URL` = `https://xuwyrtpybwipnisjhmed.supabase.co`
-- `VITE_SUPABASE_ANON_KEY` = Publishable key yang diawali `sb_publishable_`
+Buat pengguna melalui Supabase → Authentication → Users → Add user. Akun baru otomatis mendapat role `accounting`. Atur role Admin atau Manager melalui SQL Editor. Contoh:
+```sql
+update public.profiles
+set role = 'admin'
+where user_id = (select id from auth.users where email = 'EMAIL_ADMIN');
+```
 
-Jangan pernah menggunakan `service_role` atau `sb_secret` pada aplikasi browser. Jangan menempelkan key ke kode sumber atau commit file `.env.local` ke GitHub.
+Role `admin` dan `accounting` dapat mengelola transaksi. Role `manager` hanya dapat membaca transaksi. Kebijakan ini ditegakkan oleh RLS di Supabase.
 
-## Menjalankan secara lokal
-1. Install Node.js versi LTS.
-2. Jalankan `npm install`.
-3. Salin `.env.example` menjadi `.env.local` di folder utama proyek.
-4. Buka `.env.local` dan isi `VITE_SUPABASE_URL` serta `VITE_SUPABASE_ANON_KEY` dengan nilai di atas.
-5. Jalankan `npm run dev`.
+## Keamanan
+- Gunakan hanya Supabase Publishable key (atau anon public key lama) pada aplikasi browser.
+- Jangan pernah menggunakan `service_role` atau `sb_secret` pada frontend.
+- Simpan nilai koneksi pada GitHub Actions Secrets, bukan pada source code/README.
+- RLS harus aktif. Publishable key memang dapat terlihat oleh browser; keamanan data bergantung pada Auth dan kebijakan RLS.
 
-## Menyiapkan database online
-1. Buka proyek Supabase PT Abdi Putra Pratama.
-2. Buka SQL Editor, lalu jalankan isi `supabase/schema.sql` jika skema belum dibuat.
-3. Pastikan tabel dan kebijakan Row Level Security (RLS) sesuai kebutuhan aplikasi.
-4. Buat akun pengguna melalui Supabase Authentication jika login sudah diimplementasikan.
-5. Jalankan aplikasi ulang setelah variabel lingkungan diisi.
+## Status fitur saat ini
+- Login email/password Supabase.
+- Peran Admin, Accounting, dan Manager pada database.
+- Dashboard, input transaksi, pembelian cash, ringkasan hutang/piutang, laporan bulanan, ekspor CSV.
+- Data aset dan identitas/logo perusahaan pada versi ini masih tersimpan di browser, belum disinkronkan ke Supabase.
+- Pengaturan pengguna dari dalam aplikasi, upload bukti transaksi, rincian pembayaran hutang/piutang, dan pemisahan data multi-perusahaan belum tersedia.
 
-**Status versi saat ini:** integrasi Supabase pada aplikasi masih tahap awal. Belum ada halaman login dan role Admin/Accounting/Manager; kebijakan RLS yang ada belum menjadi pembatasan akses per perusahaan/pengguna. Data aset masih disimpan lokal di browser. Jangan gunakan aplikasi ini untuk data keuangan produksi atau membuka akses publik sebelum autentikasi, sinkronisasi data, dan kebijakan RLS diselesaikan serta diuji.
-
-## Deploy
-Repository ini dapat di-deploy sebagai proyek Vite pada layanan hosting yang mendukung GitHub. Pengaturan build:
-- Build command: `npm run build`
-- Output directory: `dist`
-
-Tambahkan environment variables berikut pada layanan hosting:
-- `VITE_SUPABASE_URL` = `https://xuwyrtpybwipnisjhmed.supabase.co`
-- `VITE_SUPABASE_ANON_KEY` = Publishable key Supabase
-
-Jangan memasukkan publishable key ke commit GitHub; masukkan melalui pengaturan environment variables pada hosting atau file lokal `.env.local`.
-
-
-### Catatan nilai koneksi yang diberikan
-Nilai panjang yang diawali `eyJ...` adalah format key JWT anon/public, bukan Project URL. Project URL untuk proyek ini tetap `https://xuwyrtpybwipnisjhmed.supabase.co`. Simpan key anon/public di file lokal `.env.local` atau environment variables layanan hosting, bukan di file kode atau commit GitHub. Pastikan RLS aktif dan kebijakan akses diuji; key anon tidak menggantikan autentikasi pengguna.
-
-
-## Deploy ke Netlify
-Repository sudah memiliki file `netlify.toml` untuk pengaturan build Netlify.
-1. Masuk ke Netlify dan pilih **Add new site** → **Import an existing project**.
-2. Pilih GitHub, lalu pilih repository `Haninr31/ACCOUNTING`.
-3. Pengaturan build otomatis membaca `netlify.toml`: command `npm run build`, folder hasil `dist`.
-4. Di pengaturan site Netlify, buka **Environment variables** dan tambahkan:
-   - `VITE_SUPABASE_URL` = `https://xuwyrtpybwipnisjhmed.supabase.co`
-   - `VITE_SUPABASE_ANON_KEY` = isi dengan publishable key yang diberikan pemilik proyek.
-5. Jalankan deploy.
-
-Jangan menaruh key di file kode, README, atau commit GitHub. Masukkan key hanya pada pengaturan environment variables Netlify atau file lokal `.env.local` yang tidak di-commit.
-
-## Login dan hak akses pengguna
-- Aplikasi sekarang menampilkan login email dan password dari Supabase Auth.
-- Buat akun melalui Supabase Dashboard → Authentication → Users → Add user.
-- Jalankan ulang seluruh `supabase/schema.sql` di SQL Editor untuk membuat tabel profil, profil otomatis, dan aturan akses database.
-- Akun baru otomatis mendapat role `accounting`.
-- Untuk menjadikan akun pertama sebagai Admin, jalankan SQL berikut di Supabase SQL Editor (ganti alamat email):
-  ```sql
-  update public.profiles
-  set role = 'admin'
-  where user_id = (select id from auth.users where email = 'EMAIL_ADMIN_ANDA');
-  ```
-- Role `admin` dan `accounting` dapat mengelola transaksi. Role `manager` hanya dapat membaca transaksi.
-- Untuk menjadikan pengguna sebagai Manager, jalankan:
-  ```sql
-  update public.profiles
-  set role = 'manager'
-  where user_id = (select id from auth.users where email = 'EMAIL_MANAGER_ANDA');
-  ```
-
-**Catatan:** Hak akses transaksi ditegakkan oleh kebijakan database Supabase (RLS), bukan hanya tampilan aplikasi. Versi ini belum memiliki pengaturan pengguna/role dari dalam aplikasi, pemisahan data multi-perusahaan, dan penyimpanan aset ke Supabase. Akun dibuat dan role diatur melalui Supabase Dashboard/SQL Editor.
+Aplikasi masih tahap pengembangan. Uji login, akses peran, dan sinkronisasi sebelum memasukkan data keuangan operasional.
