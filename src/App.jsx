@@ -20,7 +20,7 @@ const categories = {
 };
 const money = n => new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(Number(n)||0);
 const today = () => new Date().toISOString().slice(0,10);
-const seed = { company:'PT. ABDI PUTRA PRATAMA', transactions:[], assets:[] };
+const seed = { company:'PT. ABDI PUTRA PRATAMA', transactions:[], assets:[], materials:[] };
 function readStore(){ try{return {...seed,...JSON.parse(localStorage.getItem('abdi-accounting')||'{}')}}catch{return seed} }
 
 export default function App(){
@@ -32,15 +32,17 @@ export default function App(){
  const [modal,setModal] = useState('');
  const [editing,setEditing] = useState(null);
  const [notice,setNotice] = useState('');
- const [form,setForm] = useState({date:today(),type:'Pengeluaran',category:'Operasional',subcategory:'Listrik & air',description:'',partner:'',amount:'',method:'Cash',status:'Lunas',reference:''});
+ const blankForm = () => ({date:today(),type:'Pengeluaran',category:'Operasional',subcategory:'Listrik & air',description:'',partner:'',amount:'',method:'Cash',status:'Lunas',reference:'',taxable:false,taxRate:11,items:[]});
+ const [form,setForm] = useState(blankForm);
+ const [materialForm,setMaterialForm] = useState({name:'',unit:'pcs',price:''});
  const [assetForm,setAssetForm] = useState({date:today(),name:'',code:'',category:'Mesin produksi',location:'',value:'',condition:'Baik'});
  const [companyName,setCompanyName] = useState(data.company);
  const [companyLogo,setCompanyLogo] = useState(data.logo||'');
  const [useCloud,setUseCloud] = useState(Boolean(supabase));
  useEffect(()=>{localStorage.setItem('abdi-accounting',JSON.stringify(data));},[data]);
  useEffect(()=>{if(!notice)return;const t=setTimeout(()=>setNotice(''),2800);return()=>clearTimeout(t)},[notice]);
- useEffect(()=>{if(!supabase)return; let active=true; (async()=>{const [{data:rows,error:txError},{data:assetRows,error:assetError}]=await Promise.all([supabase.from('transactions').select('*').order('date',{ascending:false}),supabase.from('assets').select('*').order('date',{ascending:false})]);if(!active)return;if(txError||assetError){setNotice('Gagal memuat data cloud: '+(txError?.message||assetError?.message));return;}setData(d=>({...d,transactions:(rows||[]).map(r=>({id:r.id,date:r.date,type:r.type,category:r.category,subcategory:r.subcategory,description:r.description,partner:r.partner,amount:Number(r.amount),method:r.method,status:r.status,reference:r.reference})),assets:(assetRows||[]).map(a=>({id:a.id,date:a.date,name:a.name,code:a.code,category:a.category,location:a.location,value:Number(a.value),condition:a.condition}))}));})();return()=>{active=false}},[]);
- const nav=[['Dashboard',LayoutDashboard],['Input Transaksi',ReceiptText],['Pembelian Cash',ShoppingCart],['Data Aset',Boxes],['Hutang & Piutang',HandCoins],['Laporan',ChartNoAxesCombined],['Pengaturan',Settings]];
+ useEffect(()=>{if(!supabase)return; let active=true; (async()=>{const [{data:rows,error:txError},{data:assetRows,error:assetError}]=await Promise.all([supabase.from('transactions').select('*').order('date',{ascending:false}),supabase.from('assets').select('*').order('date',{ascending:false})]);if(!active)return;if(txError||assetError){setNotice('Gagal memuat data cloud: '+(txError?.message||assetError?.message));return;}setData(d=>({...d,transactions:(rows||[]).map(r=>({id:r.id,date:r.date,type:r.type,category:r.category,subcategory:r.subcategory,description:r.description,partner:r.partner,amount:Number(r.amount),method:r.method,status:r.status,reference:r.reference,taxable:Boolean(r.taxable),taxRate:Number(r.tax_rate??11),taxAmount:Number(r.tax_amount??0),subtotal:Number(r.subtotal??r.amount),items:r.items||[]})),materials:[],assets:(assetRows||[]).map(a=>({id:a.id,date:a.date,name:a.name,code:a.code,category:a.category,location:a.location,value:Number(a.value),condition:a.condition}))}));})();return()=>{active=false}},[]);
+ const nav=[['Dashboard',LayoutDashboard],['Input Transaksi',ReceiptText],['Detail Invoice',FileSpreadsheet],['Item Material',Boxes],['Pembelian Cash',ShoppingCart],['Data Aset',Boxes],['Hutang & Piutang',HandCoins],['Laporan',ChartNoAxesCombined],['Pengaturan',Settings]];
  const transactions=data.transactions||[];
  const filtered=useMemo(()=>transactions.filter(t=>(t.date||'').startsWith(month)&&[t.description,t.category,t.subcategory,t.partner,t.method].join(' ').toLowerCase().includes(query.toLowerCase())),[transactions,month,query]);
  const totalIn=transactions.filter(t=>t.type==='Pemasukan').reduce((s,t)=>s+Number(t.amount),0);
