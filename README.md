@@ -53,3 +53,7 @@ Tambahkan environment variables berikut pada layanan hosting:
 - `VITE_SUPABASE_ANON_KEY` = Publishable key Supabase
 
 Jangan memasukkan publishable key ke commit GitHub; masukkan melalui pengaturan environment variables pada hosting atau file lokal `.env.local`.
+
+
+### Catatan nilai koneksi yang diberikan
+Nilai panjang yang diawali `eyJ...` adalah format key JWT anon/public, bukan Project URL. Project URL untuk proyek ini tetap `https://xuwyrtpybwipnisjhmed.supabase.co`. Simpan key anon/public di file lokal `.env.local` atau environment variables layanan hosting, bukan di file kode atau commit GitHub. Pastikan RLS aktif dan kebijakan akses diuji; key anon tidak menggantikan autentikasi pengguna.
