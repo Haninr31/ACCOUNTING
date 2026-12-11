@@ -23,7 +23,25 @@ create table if not exists public.profiles (
   created_at timestamptz not null default now()
 );
 
+
+-- Data aset tetap perusahaan.
+create table if not exists public.assets (
+  id uuid primary key default gen_random_uuid(),
+  date date not null default current_date,
+  name text not null,
+  code text,
+  category text not null,
+  location text,
+  value numeric(18,2) not null default 0 check (value >= 0),
+  condition text not null default 'Baik' check (condition in ('Baik','Perlu perbaikan','Rusak')),
+  created_at timestamptz not null default now()
+);
+
+create index if not exists transactions_date_idx on public.transactions(date);
+create index if not exists assets_date_idx on public.assets(date);
+
 alter table public.transactions enable row level security;
+alter table public.assets enable row level security;
 alter table public.profiles enable row level security;
 
 create or replace function public.current_app_role()
@@ -71,6 +89,10 @@ drop policy if exists "admin and accounting can update transactions" on public.t
 drop policy if exists "admin and accounting can delete transactions" on public.transactions;
 drop policy if exists "users can read own profile" on public.profiles;
 drop policy if exists "admins can read all profiles" on public.profiles;
+drop policy if exists "authenticated users can read assets" on public.assets;
+drop policy if exists "admin and accounting can insert assets" on public.assets;
+drop policy if exists "admin and accounting can update assets" on public.assets;
+drop policy if exists "admin and accounting can delete assets" on public.assets;
 
 create policy "accounting users can read transactions"
 on public.transactions for select to authenticated
@@ -105,3 +127,20 @@ using (public.current_app_role() = 'admin');
 --
 -- Role manager hanya dapat membaca transaksi. Role accounting dapat
 -- membaca, menambah, mengubah, dan menghapus transaksi.
+
+create policy "authenticated users can read assets"
+on public.assets for select to authenticated
+using (auth.uid() is not null);
+
+create policy "admin and accounting can insert assets"
+on public.assets for insert to authenticated
+with check (public.current_app_role() in ('admin','accounting'));
+
+create policy "admin and accounting can update assets"
+on public.assets for update to authenticated
+using (public.current_app_role() in ('admin','accounting'))
+with check (public.current_app_role() in ('admin','accounting'));
+
+create policy "admin and accounting can delete assets"
+on public.assets for delete to authenticated
+using (public.current_app_role() in ('admin','accounting'));
