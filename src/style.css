@@ -57,3 +57,9 @@
 .material-preview .panel-head h3{margin:0 0 4px;font-size:13px;color:#704d5d}
 .material-preview .panel-head p{margin:0;font-size:11px;color:#947d88}
 @media(max-width:600px){.material-import-box{align-items:flex-start;flex-direction:column}.material-preview .panel-head{align-items:flex-start;flex-direction:column}}
+
+.supplier-entry{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;align-items:end;margin-bottom:22px;padding:17px;background:#fff8fb;border:1px solid #f2e3e9;border-radius:12px}
+.supplier-entry .form-field input{width:100%;border:1px solid #efdee5;border-radius:8px;padding:11px;background:#fff;color:#654e5a;font-size:11px}
+.supplier-entry .primary-btn{justify-self:start}
+@media(max-width:800px){.supplier-entry{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.supplier-entry{grid-template-columns:1fr}}
