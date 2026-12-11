@@ -86,3 +86,45 @@
 .sidebar .nav-item,
 .sidebar .sidebar-bottom{flex-shrink:0}
 .sidebar .sidebar-bottom{margin-top:auto}
+
+
+/* Compact sidebar: keep every menu available */
+.sidebar{width:238px;transition:width .22s ease;padding:20px 14px}
+.main-area{margin-left:238px;transition:margin-left .22s ease}
+.brand{gap:9px;padding:0 5px 20px}
+.brand-copy{min-width:0;flex:1}
+.sidebar-toggle{width:30px;height:30px;flex:0 0 30px;border:0;border-radius:8px;background:#fff4f8;color:#a96b86;display:grid;place-items:center}
+.sidebar-toggle:hover{background:#f8e5ed}
+.nav-entry{min-width:0}
+.sidebar .nav-item{width:100%;padding:10px 11px;gap:11px;font-size:12px;margin:2px 0;min-height:40px}
+.company-mini{margin-bottom:20px;padding:10px}
+.company-copy{min-width:0}
+.company-copy b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:145px}
+.sidebar.collapsed{width:72px;padding:18px 10px}
+.sidebar.collapsed~.main-area{margin-left:72px}
+.sidebar.collapsed .brand{justify-content:center;flex-wrap:wrap;padding:0 0 18px;gap:7px}
+.sidebar.collapsed .brand-mark{width:40px;height:40px}
+.sidebar.collapsed .brand-copy,
+.sidebar.collapsed .company-copy,
+.sidebar.collapsed .nav-label,
+.sidebar.collapsed .nav-item span,
+.sidebar.collapsed .help-card,
+.sidebar.collapsed .user-profile>div:not(.user-avatar),
+.sidebar.collapsed .user-profile>svg{display:none}
+.sidebar.collapsed .sidebar-toggle{margin:0 auto}
+.sidebar.collapsed .company-mini{justify-content:center;padding:8px;margin-bottom:16px;background:transparent;border-color:transparent}
+.sidebar.collapsed .nav-item{justify-content:center;padding:10px 0;gap:0}
+.sidebar.collapsed .nav-item svg{width:19px;height:19px}
+.sidebar.collapsed .user-profile{justify-content:center;padding:14px 0 0}
+.sidebar.collapsed .user-avatar{width:34px;height:34px}
+@media(max-width:700px){
+ .sidebar,.sidebar.collapsed{width:258px;padding:24px 17px}
+ .sidebar.collapsed~.main-area{margin-left:0}
+ .sidebar.collapsed .brand{justify-content:flex-start;flex-wrap:nowrap;padding:0 8px 26px;gap:11px}
+ .sidebar.collapsed .brand-copy,.sidebar.collapsed .company-copy,.sidebar.collapsed .nav-label,.sidebar.collapsed .nav-item span,.sidebar.collapsed .help-card,.sidebar.collapsed .user-profile>div:not(.user-avatar),.sidebar.collapsed .user-profile>svg{display:initial}
+ .sidebar.collapsed .company-mini{justify-content:flex-start;padding:13px;margin-bottom:27px;background:#fff5f8;border-color:#f8e5ec}
+ .sidebar.collapsed .nav-item{justify-content:flex-start;padding:12px 13px;gap:12px}
+ .sidebar.collapsed .user-profile{justify-content:flex-start;padding:17px 4px 0}
+ .sidebar-toggle{display:none}
+ .main-area{margin-left:0}
+}
