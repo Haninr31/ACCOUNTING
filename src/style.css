@@ -18,3 +18,6 @@
 .auth-error{background:#fff0f0;color:#a54f5b;border-radius:8px;padding:10px;font-size:11px;line-height:1.5}
 .auth-userbar{position:fixed;z-index:30;right:18px;bottom:16px;background:#fff;border:1px solid #f1dfe7;border-radius:30px;padding:7px 8px 7px 13px;box-shadow:0 5px 20px #74455c18;display:flex;align-items:center;gap:12px;font-size:10px;color:#806a75}
 .auth-userbar button{border:0;border-radius:20px;background:#fbedf2;color:#a95f7e;padding:8px 10px;display:flex;align-items:center;gap:5px;font-size:10px;font-weight:700}
+
+.auth-link{border:0;background:transparent;color:#ad6d89;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;padding:5px}
+.auth-success{background:#edf8f1;color:#4f8a69;border-radius:8px;padding:10px;font-size:11px;line-height:1.5}
