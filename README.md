@@ -57,3 +57,16 @@ Jangan memasukkan publishable key ke commit GitHub; masukkan melalui pengaturan 
 
 ### Catatan nilai koneksi yang diberikan
 Nilai panjang yang diawali `eyJ...` adalah format key JWT anon/public, bukan Project URL. Project URL untuk proyek ini tetap `https://xuwyrtpybwipnisjhmed.supabase.co`. Simpan key anon/public di file lokal `.env.local` atau environment variables layanan hosting, bukan di file kode atau commit GitHub. Pastikan RLS aktif dan kebijakan akses diuji; key anon tidak menggantikan autentikasi pengguna.
+
+
+## Deploy ke Netlify
+Repository sudah memiliki file `netlify.toml` untuk pengaturan build Netlify.
+1. Masuk ke Netlify dan pilih **Add new site** → **Import an existing project**.
+2. Pilih GitHub, lalu pilih repository `Haninr31/ACCOUNTING`.
+3. Pengaturan build otomatis membaca `netlify.toml`: command `npm run build`, folder hasil `dist`.
+4. Di pengaturan site Netlify, buka **Environment variables** dan tambahkan:
+   - `VITE_SUPABASE_URL` = `https://xuwyrtpybwipnisjhmed.supabase.co`
+   - `VITE_SUPABASE_ANON_KEY` = isi dengan publishable key yang diberikan pemilik proyek.
+5. Jalankan deploy.
+
+Jangan menaruh key di file kode, README, atau commit GitHub. Masukkan key hanya pada pengaturan environment variables Netlify atau file lokal `.env.local` yang tidak di-commit.
