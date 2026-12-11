@@ -13,22 +13,43 @@ Aplikasi pencatatan akuntansi dengan antarmuka soft pink, dibuat menggunakan Rea
 - Pengaturan nama dan logo perusahaan.
 - Mode penyimpanan lokal serta dukungan koneksi Supabase melalui environment variables.
 
+## Konfigurasi Supabase proyek PT Abdi Putra Pratama
+
+Project URL yang digunakan aplikasi:
+
+`https://xuwyrtpybwipnisjhmed.supabase.co`
+
+**Penting:** gunakan URL dasar di atas, jangan tambahkan `/rest/v1/`.
+
+Nama variabel yang harus diisi:
+- `VITE_SUPABASE_URL` = `https://xuwyrtpybwipnisjhmed.supabase.co`
+- `VITE_SUPABASE_ANON_KEY` = Publishable key yang diawali `sb_publishable_`
+
+Jangan pernah menggunakan `service_role` atau `sb_secret` pada aplikasi browser. Jangan menempelkan key ke kode sumber atau commit file `.env.local` ke GitHub.
+
 ## Menjalankan secara lokal
 1. Install Node.js versi LTS.
 2. Jalankan `npm install`.
 3. Salin `.env.example` menjadi `.env.local` di folder utama proyek.
-4. Isi `VITE_SUPABASE_URL` dengan Project URL (contoh `https://xxxx.supabase.co`, tanpa `/rest/v1/`).
-5. Isi `VITE_SUPABASE_ANON_KEY` dengan Publishable key (`sb_publishable_...`) atau legacy anon key. Jangan gunakan `service_role` atau `sb_secret`.
-6. Jalankan `npm run dev`.
+4. Buka `.env.local` dan isi `VITE_SUPABASE_URL` serta `VITE_SUPABASE_ANON_KEY` dengan nilai di atas.
+5. Jalankan `npm run dev`.
 
 ## Menyiapkan database online
-1. Buat proyek di https://supabase.com/.
-2. Buka SQL Editor, lalu jalankan isi `supabase/schema.sql`.
-3. Salin Project URL (tanpa `/rest/v1/`) dan Publishable key/anon key ke `.env.local`.
-4. Buat akun pengguna melalui Supabase Authentication.
-5. Jalankan aplikasi ulang.
+1. Buka proyek Supabase PT Abdi Putra Pratama.
+2. Buka SQL Editor, lalu jalankan isi `supabase/schema.sql` jika skema belum dibuat.
+3. Pastikan tabel dan kebijakan Row Level Security (RLS) sesuai kebutuhan aplikasi.
+4. Buat akun pengguna melalui Supabase Authentication jika login sudah diimplementasikan.
+5. Jalankan aplikasi ulang setelah variabel lingkungan diisi.
 
-**Penting:** Sampai Supabase dikonfigurasi, data disimpan di browser/perangkat yang digunakan dan belum dibagikan antar pengguna. Login multi-user, pembatasan hak akses Admin/Accounting/Manager, upload bukti transaksi, pengelolaan saldo hutang/piutang dan alur persetujuan belum diaktifkan pada versi awal ini. Tinjau kebijakan keamanan database dan RLS sebelum memasukkan data keuangan produksi.
+**Status versi saat ini:** integrasi Supabase pada aplikasi masih tahap awal. Belum ada halaman login dan role Admin/Accounting/Manager; kebijakan RLS yang ada belum menjadi pembatasan akses per perusahaan/pengguna. Data aset masih disimpan lokal di browser. Jangan gunakan aplikasi ini untuk data keuangan produksi atau membuka akses publik sebelum autentikasi, sinkronisasi data, dan kebijakan RLS diselesaikan serta diuji.
 
 ## Deploy
-Hubungkan repository ini ke Vercel atau Netlify sebagai proyek Vite. Build command: `npm run build`; output directory: `dist`. Tambahkan `VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY` di pengaturan environment variables proyek hosting.
+Repository ini dapat di-deploy sebagai proyek Vite pada layanan hosting yang mendukung GitHub. Pengaturan build:
+- Build command: `npm run build`
+- Output directory: `dist`
+
+Tambahkan environment variables berikut pada layanan hosting:
+- `VITE_SUPABASE_URL` = `https://xuwyrtpybwipnisjhmed.supabase.co`
+- `VITE_SUPABASE_ANON_KEY` = Publishable key Supabase
+
+Jangan memasukkan publishable key ke commit GitHub; masukkan melalui pengaturan environment variables pada hosting atau file lokal `.env.local`.
