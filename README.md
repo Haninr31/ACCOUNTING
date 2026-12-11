@@ -70,3 +70,24 @@ Repository sudah memiliki file `netlify.toml` untuk pengaturan build Netlify.
 5. Jalankan deploy.
 
 Jangan menaruh key di file kode, README, atau commit GitHub. Masukkan key hanya pada pengaturan environment variables Netlify atau file lokal `.env.local` yang tidak di-commit.
+
+## Login dan hak akses pengguna
+- Aplikasi sekarang menampilkan login email dan password dari Supabase Auth.
+- Buat akun melalui Supabase Dashboard → Authentication → Users → Add user.
+- Jalankan ulang seluruh `supabase/schema.sql` di SQL Editor untuk membuat tabel profil, profil otomatis, dan aturan akses database.
+- Akun baru otomatis mendapat role `accounting`.
+- Untuk menjadikan akun pertama sebagai Admin, jalankan SQL berikut di Supabase SQL Editor (ganti alamat email):
+  ```sql
+  update public.profiles
+  set role = 'admin'
+  where user_id = (select id from auth.users where email = 'EMAIL_ADMIN_ANDA');
+  ```
+- Role `admin` dan `accounting` dapat mengelola transaksi. Role `manager` hanya dapat membaca transaksi.
+- Untuk menjadikan pengguna sebagai Manager, jalankan:
+  ```sql
+  update public.profiles
+  set role = 'manager'
+  where user_id = (select id from auth.users where email = 'EMAIL_MANAGER_ANDA');
+  ```
+
+**Catatan:** Hak akses transaksi ditegakkan oleh kebijakan database Supabase (RLS), bukan hanya tampilan aplikasi. Versi ini belum memiliki pengaturan pengguna/role dari dalam aplikasi, pemisahan data multi-perusahaan, dan penyimpanan aset ke Supabase. Akun dibuat dan role diatur melalui Supabase Dashboard/SQL Editor.
