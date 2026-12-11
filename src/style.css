@@ -65,3 +65,24 @@
 @media(max-width:520px){.supplier-entry{grid-template-columns:1fr}}
 
 .text-link-btn{display:inline-flex;align-items:center;margin-top:6px;padding:0;border:0;background:transparent;color:#a34f75;font-size:10px;font-weight:700;cursor:pointer}
+
+
+/* Sidebar scrolling fix */
+.sidebar{
+  height:100vh;
+  height:100dvh;
+  overflow-y:auto;
+  overflow-x:hidden;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  scrollbar-color:#e8cbd7 transparent;
+}
+.sidebar::-webkit-scrollbar{width:6px}
+.sidebar::-webkit-scrollbar-track{background:transparent}
+.sidebar::-webkit-scrollbar-thumb{background:#e8cbd7;border-radius:10px}
+.sidebar .brand,
+.sidebar .company-mini,
+.sidebar .nav-label,
+.sidebar .nav-item,
+.sidebar .sidebar-bottom{flex-shrink:0}
+.sidebar .sidebar-bottom{margin-top:auto}
