@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { createClient } from '@supabase/supabase-js';
 import * as XLSX from 'xlsx';
-import { LayoutDashboard, ReceiptText, ShoppingCart, Boxes, HandCoins, Wallet, ChartNoAxesCombined, Settings, Building2, Bell, Search, Plus, Download, Pencil, Trash2, Menu, X, ArrowDownLeft, ArrowUpRight, CreditCard, FileSpreadsheet, LogOut, Save, CalendarDays, Filter, CircleHelp, Heart, ChevronDown } from 'lucide-react';
+import { LayoutDashboard, ReceiptText, ShoppingCart, Boxes, HandCoins, Wallet, ChartNoAxesCombined, Settings, Building2, Bell, Search, Plus, Download, Pencil, Trash2, Menu, X, ArrowDownLeft, ArrowUpRight, CreditCard, FileSpreadsheet, LogOut, Save, CalendarDays, Filter, CircleHelp, Heart, ChevronDown, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -28,6 +28,7 @@ export default function App(){
  const [data,setData] = useState(readStore);
  const [page,setPage] = useState('Dashboard');
  const [mobileOpen,setMobileOpen] = useState(false);
+ const [sidebarCollapsed,setSidebarCollapsed] = useState(false);
  const [query,setQuery] = useState('');
  const [month,setMonth] = useState(today().slice(0,7));
  const [modal,setModal] = useState('');
@@ -72,9 +73,9 @@ export default function App(){
  const uploadLogo=e=>{const f=e.target.files?.[0];if(!f)return;const reader=new FileReader();reader.onload=()=>setCompanyLogo(String(reader.result));reader.readAsDataURL(f)};
  const menu=(name,Icon)=><button key={name} className={'nav-item '+(page===name?'active':'')} onClick={()=>{setPage(name);setMobileOpen(false)}}><Icon size={18}/><span>{name}</span></button>;
  return <div className="app-shell">
-  <aside className={'sidebar '+(mobileOpen?'show':'')}><div className="brand"><div className="brand-mark"><Heart size={21} fill="currentColor"/></div><div><b>Accounting</b><small>FINANCE WORKSPACE</small></div><button className="close-mobile" onClick={()=>setMobileOpen(false)}><X/></button></div>
-   <div className="company-mini"><div className="company-avatar">{companyLogo?<img src={companyLogo}/>:<Building2 size={20}/>}</div><div><b>{data.company}</b><small>Workspace perusahaan</small></div></div>
-   <div className="nav-label">MENU UTAMA</div>{nav.map(([n,I])=>menu(n,I))}
+  <aside className={'sidebar '+(mobileOpen?'show ':'')+(sidebarCollapsed?'collapsed':'')}><div className="brand"><div className="brand-mark"><Heart size={21} fill="currentColor"/></div><div className="brand-copy"><b>Accounting</b><small>FINANCE WORKSPACE</small></div><button className="sidebar-toggle" title={sidebarCollapsed?'Perbesar sidebar':'Perkecil sidebar'} aria-label={sidebarCollapsed?'Perbesar sidebar':'Perkecil sidebar'} onClick={()=>setSidebarCollapsed(v=>!v)}>{sidebarCollapsed?<PanelLeftOpen size={18}/>:<PanelLeftClose size={18}/>}</button><button className="close-mobile" onClick={()=>setMobileOpen(false)}><X/></button></div>
+   <div className="company-mini"><div className="company-avatar">{companyLogo?<img src={companyLogo}/>:<Building2 size={20}/>}</div><div className="company-copy"><b>{data.company}</b><small>Workspace perusahaan</small></div></div>
+   <div className="nav-label">MENU UTAMA</div>{nav.map(([n,I])=><div className="nav-entry" key={n}>{React.cloneElement(menu(n,I),{title:sidebarCollapsed?n:undefined})}</div>)}
    <div className="sidebar-bottom"><div className="help-card"><div className="help-icon"><CircleHelp size={17}/></div><b>Butuh bantuan?</b><p>Kelola transaksi dan laporan dengan lebih mudah.</p></div><div className="user-profile"><div className="user-avatar">A</div><div><b>Administrator</b><small>Admin perusahaan</small></div><ChevronDown size={16}/></div></div>
   </aside>
   {mobileOpen&&<div className="scrim" onClick={()=>setMobileOpen(false)}/>}
